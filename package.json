@@ -10,6 +10,8 @@
   },
   "dependencies": {
     "@vercel/analytics": "^1.1.1"
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
     "shiv",
@@ -18,4 +20,12 @@
   ],
   "author": "",
   "license": "ISC"
+    "hindu",
+    "religious"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
 }
