@@ -1,18 +1,27 @@
 /* ===== बैकग्राउंड संगीत + बिना रुके पेज बदलना =====
- 1) संगीत : audio/bg_music.mp3 तब चलता है जब मुख्य पृष्ठ का इंट्रो वीडियो स्क्रीन पर नहीं होता
+ 1) संगीत : audio/karpur_gauram.mp3 तब चलता है जब मुख्य पृष्ठ का इंट्रो वीडियो स्क्रीन पर नहीं होता
     (वीडियो स्क्रीन से बाहर जाते ही शुरू, वीडियो वापस दिखते ही धीरे से बंद)। दूसरे पेजों पर लगातार चलता है।
  2) पेज बदलते समय पूरा पेज दोबारा लोड नहीं होता, सिर्फ़ अंदर का हिस्सा बदलता है, इसलिए संगीत बीच में नहीं रुकता।
     (अगर साइट सीधे फ़ाइल की तरह खोली गई हो, तो पुराने ढंग से पेज खुलता है और संगीत वहीं से आगे बढ़ता है।)
- संगीत की आवाज़ बदलनी हो तो नीचे MAXV (0 से 1) बदलिए। */
+ गाने जोड़ने / हटाने / उनकी आवाज़ बदलने के लिए नीचे TRACKS सूची बदलिए। */
 (function () {
   "use strict";
-  var SRC = "audio/bg_music.mp3", MAXV = 0.5, FADE = 700;
+  /* ============ यहाँ बदलें ============
+     हर गाने की आवाज़ vol में लिखिए : 0 = बिल्कुल शांत, 0.1 = बहुत धीमी, 0.5 = आधी, 1 = पूरी।
+     गाने ऊपर से नीचे क्रम में चलते हैं, आख़िरी के बाद फिर पहला। */
+  var TRACKS = [
+    { src: "audio/karpur_gauram.mp3", vol: 0.2 }   /* कर्पूरगौरं करुणावतारं · धीमी आवाज़ */
+  ];
+  var FADE = 700; /* आवाज़ धीरे-धीरे बढ़ने/घटने का समय (मिलीसेकंड) */
+  /* ==================================== */
 
   function get(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { sessionStorage.setItem(k, v); } catch (e) {} }
 
   var a = new Audio();
-  a.loop = true; a.preload = "auto"; a.volume = 0; a.src = SRC;
+  var idx = 0;
+  function cur() { return TRACKS[idx]; }
+  a.loop = TRACKS.length === 1; a.preload = "auto"; a.volume = 0;
 
   var userOff = get("bgm.off") === "1";
   var videoOn = !!document.getElementById("hv");
@@ -21,6 +30,8 @@
   /* ---- पूरा पेज दोबारा खुलने पर संगीत वहीं से आगे ---- */
   var st = null;
   try { st = JSON.parse(get("bgm.pos") || "null"); } catch (e) {}
+  if (st && typeof st.i === "number" && TRACKS[st.i]) idx = st.i;
+  a.src = cur().src;
   a.addEventListener("loadedmetadata", function () {
     if (st && isFinite(a.duration) && a.duration > 0) {
       var t = st.t + (st.p ? (Date.now() - st.at) / 1000 : 0);
@@ -29,7 +40,7 @@
     }
   });
   function save() {
-    if (a.currentTime > 0) set("bgm.pos", JSON.stringify({ t: a.currentTime, at: Date.now(), p: a.paused ? 0 : 1 }));
+    if (a.currentTime > 0) set("bgm.pos", JSON.stringify({ i: idx, t: a.currentTime, at: Date.now(), p: a.paused ? 0 : 1 }));
   }
   setInterval(save, 500);
   addEventListener("pagehide", save);
@@ -48,14 +59,14 @@
   function want() { return !userOff && !videoOn; }
 
   function start() {
-    if (!a.paused) { fadeTo(MAXV); return; }
+    if (!a.paused) { fadeTo(cur().vol); return; }
     if (blocked) return; /* ब्राउज़र ने रोका है, पहली टच/क्लिक पर unlock() शुरू करेगा */
     a.muted = false;
     var p = a.play();
     if (p && p.then) {
-      p.then(function () { unlocked = true; blocked = false; disarm(); fadeTo(MAXV); ui(); },
+      p.then(function () { unlocked = true; blocked = false; disarm(); fadeTo(cur().vol); ui(); },
              function () { blocked = true; ui(); });
-    } else { unlocked = true; fadeTo(MAXV); }
+    } else { unlocked = true; fadeTo(cur().vol); }
   }
   function stop() {
     fadeTo(0, function () { if (!want()) a.pause(); ui(); });
@@ -75,12 +86,21 @@
     var p = a.play();
     function ok() {
       unlocked = true; blocked = false; disarm();
-      if (want()) fadeTo(MAXV); else a.pause();
+      if (want()) fadeTo(cur().vol); else a.pause();
       ui();
     }
     if (p && p.then) p.then(ok, function () {}); else ok();
   }
   arm();
+
+  /* ---- एक गाना ख़त्म होने पर अगला ---- */
+  a.addEventListener("ended", function () {
+    idx = (idx + 1) % TRACKS.length; st = null;
+    a.src = cur().src; a.volume = 0;
+    var p = a.play();
+    if (p && p.catch) p.catch(function () {});
+    fadeTo(cur().vol);
+  });
 
   /* ---- संगीत बटन ---- */
   var btn = document.createElement("button");

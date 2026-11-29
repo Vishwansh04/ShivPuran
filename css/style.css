@@ -1,3 +1,4 @@
+
 :root{--bg:#06163a;--bg2:#0d2a5e;--gold:#f2bd45;--gold2:#c98a1c;--cream:#e8f1ff;--sf:#4aa8ff;--glass:rgba(170,205,255,.09);--line:rgba(120,175,255,.38);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#040f2a;--bg2:#0a2150}}
 :root[data-theme="dark"]{--bg:#040f2a;--bg2:#0a2150}
@@ -141,3 +142,10 @@ body.out main,body.out footer{opacity:0;transform:translateY(-18px) scale(.98)}
 .bgm.wait .l{display:inline}
 @keyframes bgmp{50%{box-shadow:0 0 0 8px rgba(242,189,69,.18),0 0 28px rgba(242,189,69,.65)}}
 @media(max-width:760px){.bgm{height:44px;min-width:44px}.bgm.wait .l{font-size:.8rem}}
+
+/* ---- संत सम्मेलन : 5 x 5 सारणी (लैपटॉप), छोटी स्क्रीन पर 3 और 2 कॉलम ---- */
+#sg{grid-template-columns:repeat(5,minmax(0,1fr));gap:16px}
+#sg .sc{padding:10px 8px 14px}
+#sg .sc h3{font-size:.92rem;line-height:1.45}
+@media(max-width:1000px){#sg{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){#sg{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}#sg .sc h3{font-size:.85rem}}
