@@ -1,0 +1,19 @@
+{
+  "name": "shiv-mahapuran",
+  "version": "1.0.0",
+  "description": "श्री शिव महापुराण कथा website",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "shiv",
+    "mahapuran",
+    "hindu",
+    "religious"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
