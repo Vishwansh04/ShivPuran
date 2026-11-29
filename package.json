@@ -1,0 +1,21 @@
+{
+  "name": "shiv-mahapuran",
+  "version": "1.0.0",
+  "description": "श्री शिव महापुराण कथा website",
+  "private": true,
+  "scripts": {
+    "dev": "npx serve .",
+    "build": "echo 'Static site - no build required'",
+    "lint": "echo 'No linter configured for static HTML'"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  },
+  "keywords": [
+    "shiv",
+    "mahapuran",
+    "katha"
+  ],
+  "author": "",
+  "license": "ISC"
+}
