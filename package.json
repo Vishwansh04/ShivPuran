@@ -5,7 +5,6 @@
   "private": true,
   "scripts": {
     "dev": "npx serve .",
-    "build": "echo 'Static site - no build required'",
     "lint": "echo 'No linter configured for static HTML'"
   },
   "keywords": [
